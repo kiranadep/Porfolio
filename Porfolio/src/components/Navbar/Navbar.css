@@ -1,3 +1,6 @@
+/* =============================================
+   NAVBAR
+   ============================================= */
 .navbar {
   width: 100%;
   position: fixed;
@@ -6,7 +9,7 @@
   z-index: 1000;
   padding: 12px 0;
 
-  /* Fully transparent at top of page */
+  /* Fully transparent at top */
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -14,125 +17,76 @@
   box-shadow: none;
 
   transition:
-    background 0.4s ease,
-    backdrop-filter 0.4s ease,
-    border-color 0.4s ease,
-    box-shadow 0.4s ease;
+    background 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+    backdrop-filter 0.5s ease,
+    border-color 0.5s ease,
+    box-shadow 0.5s ease;
 }
 
-/* Apple-style frosted glass after scrolling */
+/* Apple-style frosted glass after scroll */
 .navbar.scrolled {
-  background: rgba(15, 15, 30, 0.55);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  background: rgba(10, 10, 20, 0.6);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
 }
 
 .navbar nav {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 28px;                  /* space between items */
+  gap: 28px;
 }
 
-/* =========================
-   NAV ITEM (icon + label)
-   ========================= */
-
+/* NAV ITEM */
 .nav-link {
   position: relative;
-
-  /* fixed column so center is stable */
   width: 80px;
-  /* let height adapt to icon + label */
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-
-  color: var(--color);
+  color: var(--text-secondary);
   cursor: pointer;
-  text-shadow: 0 10px 7px rgba(0, 0, 0, 0.45);
+  transition: color 0.3s ease;
 }
+.nav-link:hover,
+.nav-link.active { color: var(--text-primary); }
 
-/* Icon */
-.nav-icon {
-  font-size: 22px;
-  z-index: 1;
-}
-
-/* Label directly under the icon */
+.nav-icon  { font-size: 22px; z-index: 1; }
 .nav-label {
   margin-top: 4px;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1;
+  letter-spacing: 0.03em;
 }
 
-/* =========================
-   UNDERLINE  (DESKTOP)
-   ========================= */
-
-/* This <motion.div> is inside each .nav-link */
+/* Active indicator underline */
 .active-indicator {
   position: absolute;
-  bottom: -12px;            /* distance below the text */
-  left: 0;                  /* center using left/right + margin */
-  right: 0;
-  margin-left: auto;
-  margin-right: auto;
-
-  /* IMPORTANT: no transform here, Framer Motion manages transform */
-  width: 40px;
+  bottom: -12px;
+  left: 0; right: 0;
+  margin: 0 auto;
+  width: 36px;
   height: 3px;
-  background: linear-gradient(90deg, #5635c4, #CA3EA7);
+  background: var(--grad-primary);
   border-radius: 999px;
+  box-shadow: 0 0 10px rgba(124,58,237,0.6);
 }
 
-/* =========================
-   MOBILE
-   ========================= */
-
+/* Mobile */
 @media screen and (max-width: 768px) {
-  .navbar {
-    padding: 8px 0;
-  }
-
-  .navbar nav {
-    gap: 20px;
-  }
-
-  .nav-icon {
-    font-size: 20px;
-  }
-
-  .nav-label {
-    font-size: 0.7rem;
-    margin-top: 3px;
-  }
-
-  .active-indicator {
-    bottom: -10px;          /* a bit closer on mobile */
-    width: 30px;
-  }
+  .navbar { padding: 8px 0; }
+  .navbar nav { gap: 20px; }
+  .nav-icon  { font-size: 20px; }
+  .nav-label { font-size: 0.7rem; margin-top: 3px; }
+  .active-indicator { bottom: -10px; width: 28px; }
 }
-
 @media screen and (max-width: 480px) {
-  .navbar nav {
-    gap: 16px;
-  }
-
-  .nav-icon {
-    font-size: 18px;
-  }
-
-  .nav-label {
-    font-size: 0.65rem;
-  }
-
-  .active-indicator {
-    bottom: -8px;
-    width: 26px;
-  }
+  .navbar nav { gap: 16px; }
+  .nav-icon  { font-size: 18px; }
+  .nav-label { font-size: 0.65rem; }
+  .active-indicator { bottom: -8px; width: 24px; }
 }

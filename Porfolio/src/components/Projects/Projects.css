@@ -1,46 +1,76 @@
+/* =============================================
+   PROJECTS SECTION
+   ============================================= */
 .projects-section {
   min-height: 100vh;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  background: var(--bg-mid);
+  background-image:
+    radial-gradient(ellipse 70% 50% at 90% 20%, rgba(124,58,237,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 50% at 10% 80%, rgba(236,72,153,0.09) 0%, transparent 60%);
   padding: 130px 20px 80px;
+  position: relative;
+}
+.projects-section::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-2), var(--accent-3), transparent);
+  opacity: 0.35;
 }
 
-.projects-container {
-  max-width: 1200px;
-  margin: 0 auto;
-}
+.projects-container { max-width: 1200px; margin: 0 auto; }
 
 .section-title {
   text-align: center;
   font-size: 3rem;
   font-family: 'Righteous', sans-serif;
   margin-bottom: 10px;
-  color: #fff;
+  color: var(--text-primary);
+  position: relative;
+}
+.section-title::after {
+  content: '';
+  display: block;
+  width: 60px;
+  height: 3px;
+  background: var(--grad-primary);
+  margin: 14px auto 0;
+  border-radius: 999px;
+  box-shadow: 0 0 12px rgba(124,58,237,0.5);
 }
 
 .section-subtitle {
   text-align: center;
-  color: #888;
+  color: var(--text-muted);
   margin-bottom: 50px;
+  font-size: 0.95rem;
 }
 
 /* Projects Grid */
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-  gap: 30px;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 28px;
 }
 
+/* Card — dark glass style */
 .project-card {
-  background: #fff;
-  border-radius: 20px;
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border-radius: 22px;
   overflow: hidden;
   cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;  /* lets project-info grow to fill height */
 }
-
 .project-card:hover {
-  box-shadow: 0 20px 50px rgba(202, 62, 167, 0.3);
+  transform: translateY(-8px);
+  border-color: var(--border-glow);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.6), var(--shadow-glow);
 }
 
 .project-image {
@@ -48,326 +78,208 @@
   height: 200px;
   overflow: hidden;
 }
-
 .project-image img {
-  width: 100%;
-  height: 100%;
+  width: 100%; height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
+  transition: transform 0.6s ease;
 }
+.project-card:hover .project-image img { transform: scale(1.08); }
 
-.project-card:hover .project-image img {
-  transform: scale(1.1);
-}
-
+/* Overlay on hover */
 .project-overlay {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(135deg, rgba(86, 53, 196, 0.8), rgba(202, 62, 167, 0.8));
+  inset: 0;
+  background: linear-gradient(135deg, rgba(124,58,237,0.85), rgba(236,72,153,0.85));
   display: flex;
   align-items: center;
   justify-content: center;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.4s ease;
+  backdrop-filter: blur(4px);
 }
-
-.project-card:hover .project-overlay {
-  opacity: 1;
-}
+.project-card:hover .project-overlay { opacity: 1; }
 
 .view-details {
   color: #fff;
   font-weight: 600;
-  padding: 10px 25px;
-  border: 2px solid #fff;
+  padding: 10px 24px;
+  border: 2px solid rgba(255,255,255,0.7);
   border-radius: 25px;
   transition: all 0.3s ease;
+  letter-spacing: 0.03em;
 }
-
 .view-details:hover {
-  background: #fff;
-  color: #5635c4;
+  background: rgba(255,255,255,0.15);
+  border-color: #fff;
 }
 
 .project-index {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  background: #fff;
-  padding: 10px 15px;
+  bottom: 0; left: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px);
+  padding: 8px 14px;
   font-weight: bold;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   font-style: italic;
-  color: #333;
-  border-top-right-radius: 15px;
+  color: var(--text-secondary);
+  border-top-right-radius: 14px;
 }
 
+/* Card info — flex column so meta+tech always stick to bottom */
 .project-info {
-  padding: 25px;
-  color: #333;
+  padding: 24px;
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  flex: 1;               /* fill remaining card height */
 }
-
 .project-title {
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   font-weight: 700;
-  margin-bottom: 10px;
-  color: #1a1a2e;
+  margin-bottom: 8px;
+  color: var(--text-primary);
 }
-
 .project-description {
-  font-size: 0.95rem;
-  color: #666;
-  line-height: 1.6;
-  margin-bottom: 15px;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  margin-bottom: 14px;
+  flex: 1;               /* pushes meta+tech to the bottom */
 }
-
 .project-meta {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 15px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid #eee;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-soft);
+  margin-top: auto;      /* extra safety — sticks to bottom */
 }
-
 .project-type {
   font-weight: 600;
-  color: #5635c4;
-  font-size: 0.85rem;
+  color: var(--accent-2);
+  font-size: 0.82rem;
 }
-
 .project-date {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #888;
-  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
 }
-
 .project-tech {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 7px;
 }
-
 .tech-tag {
-  background: linear-gradient(135deg, rgba(86, 53, 196, 0.1), rgba(202, 62, 167, 0.1));
-  color: #5635c4;
-  padding: 5px 12px;
+  background: rgba(124,58,237,0.12);
+  border: 1px solid rgba(124,58,237,0.2);
+  color: var(--accent-2);
+  padding: 4px 11px;
   border-radius: 15px;
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 500;
+  transition: all 0.2s ease;
+}
+.tech-tag:hover {
+  background: rgba(124,58,237,0.22);
+  border-color: var(--border-glow);
 }
 
-/* Modal Styles */
+/* Modal */
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.8);
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
-  padding: 20px;
+  z-index: 9999;          /* above navbar (z-index: 1000) */
+  padding: 80px 20px 20px; /* 80px top clears the fixed navbar */
+  overflow-y: auto;
 }
-
 .modal-content {
-  background: #fff;
-  border-radius: 20px;
+  background: var(--bg-mid);
+  border: 1px solid var(--border-soft);
+  border-radius: 24px;
   max-width: 600px;
   width: 100%;
   max-height: 90vh;
   overflow-y: auto;
   position: relative;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.7), var(--shadow-glow);
 }
-
 .modal-close {
   position: absolute;
-  top: 15px;
-  right: 15px;
-  width: 40px;
-  height: 40px;
-  background: rgba(0, 0, 0, 0.5);
+  top: 15px; right: 15px;
+  width: 40px; height: 40px;
+  background: rgba(255,255,255,0.08);
   color: #fff;
-  border: none;
+  border: 1px solid var(--border-soft);
   border-radius: 50%;
-  font-size: 1.5rem;
+  font-size: 1.3rem;
   cursor: pointer;
   z-index: 10;
   transition: all 0.3s ease;
 }
-
 .modal-close:hover {
-  background: #CA3EA7;
+  background: var(--accent-3);
+  border-color: var(--accent-3);
 }
-
-.modal-image {
-  width: 100%;
-  height: 250px;
-  object-fit: cover;
-}
-
+.modal-image { width: 100%; height: 250px; object-fit: cover; border-radius: 24px 24px 0 0; }
 .modal-body {
   padding: 30px;
-  color: #333;
+  color: var(--text-primary);
 }
-
-.modal-body h2 {
-  font-size: 1.8rem;
-  margin-bottom: 10px;
-  color: #1a1a2e;
-}
-
-.modal-type {
-  color: #5635c4;
-  font-weight: 600;
-  margin-bottom: 20px;
-}
-
-.modal-description {
-  line-height: 1.8;
-  color: #555;
-  margin-bottom: 20px;
-}
-
-.modal-tech {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 25px;
-}
-
-.modal-links {
-  display: flex;
-  gap: 15px;
-}
-
+.modal-body h2 { font-size: 1.7rem; margin-bottom: 8px; color: var(--text-primary); }
+.modal-type { color: var(--accent-2); font-weight: 600; margin-bottom: 18px; font-size: 0.9rem; }
+.modal-description { line-height: 1.8; color: var(--text-secondary); margin-bottom: 18px; }
+.modal-tech { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+.modal-links { display: flex; gap: 14px; }
 .modal-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 25px;
-  background: linear-gradient(135deg, #5635c4, #CA3EA7);
+  padding: 12px 24px;
+  background: var(--grad-primary);
   color: #fff;
   border-radius: 25px;
   text-decoration: none;
   font-weight: 600;
+  font-size: 0.9rem;
   transition: all 0.3s ease;
+  box-shadow: 0 4px 16px rgba(124,58,237,0.35);
 }
-
-.modal-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 20px rgba(86, 53, 196, 0.3);
-}
-
+.modal-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(124,58,237,0.5); }
 .modal-btn.github {
-  background: #333;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid var(--border-soft);
+  box-shadow: none;
 }
-
-.modal-btn.github:hover {
-  background: #555;
-}
+.modal-btn.github:hover { background: rgba(255,255,255,0.14); }
 
 /* Responsive */
-/* MOBILE LAYOUT FOR PROJECT CARDS */
 @media screen and (max-width: 768px) {
-  .projects-section {
-    padding: 80px 0 50px;      /* remove large side padding on mobile */
-  }
-
-  .projects-container {
-    max-width: 100%;
-    padding: 0 16px;           /* symmetric side padding */
-    margin: 0 auto;
-  }
-
-  .projects-grid {
-    grid-template-columns: 1fr;  /* one card per row */
-    gap: 18px;
-    padding: 20px 0;             /* no extra side padding here */
-  }
-
-  /* Center each card and make all cards the same max width */
-  .project-card {
-    max-width: 420px;          /* you can tweak this (380–460) */
-    width: 100%;
-    margin: 0 auto;            /* center horizontally */
-    border-radius: 18px;
-  }
-
-  .project-image {
-    height: 180px;
-  }
-
-  .project-image img {
-    height: 100%;
-    object-fit: cover;         /* keeps image nice inside smaller card */
-  }
-
-  .project-info {
-    padding: 16px;
-  }
+  .projects-section { padding: 80px 0 50px; }
+  .projects-container { max-width: 100%; padding: 0 16px; }
+  .projects-grid { grid-template-columns: 1fr; gap: 18px; padding: 20px 0; }
+  .project-card { max-width: 420px; width: 100%; margin: 0 auto; }
+  .project-image { height: 180px; }
+  .project-info { padding: 16px; }
+  .modal-overlay { padding: 90px 16px 24px; align-items: flex-start; }
+  .modal-content { max-width: 420px; }
+  .modal-image { height: 200px; }
+  .modal-body { padding: 20px; }
 }
-
-/* SMALL MOBILE */
 @media screen and (max-width: 480px) {
-  .project-card {
-    max-width: 360px;
-  }
-
-  .project-image {
-    height: 160px;
-  }
-
-  .project-info {
-    padding: 14px;
-  }
-}
-
-/* MODAL CENTERING ON MOBILE */
-@media screen and (max-width: 768px) {
-  .modal-overlay {
-    padding: 80px 16px 24px;  /* top padding so it doesn't touch navbar */
-    align-items: flex-start;  /* start from top but with padding above */
-    justify-content: center;
-  }
-
-  .modal-content {
-    max-width: 420px;
-    width: 100%;
-    border-radius: 18px;
-  }
-
-  .modal-image {
-    height: 200px;
-    object-fit: cover;
-  }
-
-  .modal-body {
-    padding: 20px;
-  }
-}
-
-@media screen and (max-width: 480px) {
-  .modal-overlay {
-    padding-top: 90px;          /* a bit more gap on small phones */
-  }
-
-  .modal-content {
-    max-width: 360px;
-  }
-
-  .modal-image {
-    height: 180px;
-  }
-
-  .modal-body {
-    padding: 16px;
-  }
+  .project-card { max-width: 360px; }
+  .project-image { height: 160px; }
+  .project-info { padding: 14px; }
+  .modal-overlay { padding-top: 90px; }
+  .modal-content { max-width: 360px; }
+  .modal-image { height: 180px; }
+  .modal-body { padding: 16px; }
 }
