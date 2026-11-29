@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaGithub, FaExternalLinkAlt, FaClock } from 'react-icons/fa';
+import { resolveMediaUrl } from '../../services/api';
 import './Projects.css';
 
 const defaultProjects = [
@@ -161,16 +163,81 @@ const defaultProjects = [
   },
 ];
 
-const getProjectImg = (img) => {
-  if (!img) return '/images/project1.jpg';
-  if (img.startsWith('http') || img.startsWith('/images') || img.startsWith('data:')) {
-    return img;
+const escapeXml = (str = '') =>
+  String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+
+const generateProjectCover = (title = 'Project', type = 'Software Project') => {
+  const cleanTitle = (title || 'Project').trim();
+  const shortTitle = cleanTitle.length > 28 ? `${cleanTitle.slice(0, 26)}...` : cleanTitle;
+  const words = cleanTitle.split(/\s+/).filter(Boolean);
+  const initials = words
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() || '')
+    .join('') || 'PR';
+
+  // Deterministic hue based on title
+  let hash = 0;
+  for (let i = 0; i < cleanTitle.length; i++) {
+    hash = cleanTitle.charCodeAt(i) + ((hash << 5) - hash);
   }
-  return `http://127.0.0.1:8000${img.startsWith('/') ? '' : '/'}${img}`;
+  const hue1 = Math.abs(hash) % 360;
+  const hue2 = (hue1 + 52) % 360;
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+    <defs>
+      <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="hsl(${hue1}, 42%, 14%)" />
+        <stop offset="100%" stop-color="hsl(${hue2}, 48%, 22%)" />
+      </linearGradient>
+      <radialGradient id="glow" cx="75%" cy="25%" r="55%">
+        <stop offset="0%" stop-color="hsl(${hue1}, 80%, 62%)" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="hsl(${hue1}, 80%, 62%)" stop-opacity="0" />
+      </radialGradient>
+      <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+        <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+      </pattern>
+    </defs>
+    <rect width="800" height="450" fill="url(#bg)" />
+    <rect width="800" height="450" fill="url(#grid)" />
+    <rect width="800" height="450" fill="url(#glow)" />
+    <rect x="44" y="44" width="76" height="76" rx="18" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)" />
+    <text x="82" y="92" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="700" fill="#ffffff">${escapeXml(initials)}</text>
+    <text x="44" y="348" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="hsl(${hue1}, 85%, 74%)" letter-spacing="1.2">${escapeXml((type || 'Project').toUpperCase())}</text>
+    <text x="44" y="392" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="700" fill="#f8fafc">${escapeXml(shortTitle)}</text>
+  </svg>`;
+
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+};
+
+const getProjectImg = (img, title, type) => {
+  const resolved = resolveMediaUrl(img);
+  return resolved || generateProjectCover(title, type);
 };
 
 const Projects = ({ projects: projectsProp }) => {
   const [selectedProject, setSelectedProject] = useState(null);
+
+  useEffect(() => {
+    if (!selectedProject) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setSelectedProject(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedProject]);
 
   const rawProjects = projectsProp && projectsProp.length > 0 ? projectsProp : defaultProjects;
 
@@ -188,13 +255,15 @@ const Projects = ({ projects: projectsProp }) => {
     }
 
     const rawImg = p.image || p.image_url;
+    const projectType = p.type || p.project_type || 'FullStack Project';
 
     return {
       id: p.id,
       title: p.title,
-      image: getProjectImg(rawImg),
+      image: getProjectImg(rawImg, p.title, projectType),
+      fallbackImage: generateProjectCover(p.title, projectType),
       description: p.description,
-      type: p.type || p.project_type || 'FullStack Project',
+      type: projectType,
       date: p.date,
       liveLink: p.liveLink || p.live_link || '',
       githubLink: p.githubLink || p.github_link || '',
@@ -265,7 +334,7 @@ const Projects = ({ projects: projectsProp }) => {
                   alt={project.title}
                   onError={(e) => {
                     e.currentTarget.onerror = null;
-                    e.currentTarget.src = '/images/project1.jpg';
+                    e.currentTarget.src = project.fallbackImage;
                   }}
                 />
                 <div className="project-overlay">
@@ -297,78 +366,83 @@ const Projects = ({ projects: projectsProp }) => {
         </motion.div>
       </div>
 
-      {/* Modal */}
-      <AnimatePresence>
-        {selectedProject && (
-          <motion.div
-            className="modal-overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedProject(null)}
-          >
-            <motion.div
-              className="modal-content"
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                className="modal-close"
+      {/* Modal rendered in document.body portal so parent clip-path/transform never clips it */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {selectedProject && (
+              <motion.div
+                className="modal-overlay"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
                 onClick={() => setSelectedProject(null)}
               >
-                ×
-              </button>
-              <img
-                src={selectedProject.image}
-                alt={selectedProject.title}
-                className="modal-image"
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = '/images/project1.jpg';
-                }}
-              />
-              <div className="modal-body">
-                <h2>{selectedProject.title}</h2>
-                <p className="modal-type">{selectedProject.type}</p>
-                <p className="modal-description">
-                  {selectedProject.description}
-                </p>
-                <div className="modal-tech">
-                  {selectedProject.technologies.map((tech, i) => (
-                    <span key={i} className="tech-tag">
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-                <div className="modal-links">
-                  {selectedProject.liveLink && (
-                    <a
-                      href={selectedProject.liveLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="modal-btn"
-                    >
-                      <FaExternalLinkAlt /> View Project
-                    </a>
-                  )}
-                  {selectedProject.githubLink && (
-                    <a
-                      href={selectedProject.githubLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="modal-btn github"
-                    >
-                      <FaGithub /> GitHub
-                    </a>
-                  )}
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
+                <motion.div
+                  className="modal-content"
+                  initial={{ scale: 0.94, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.94, opacity: 0 }}
+                  transition={{ duration: 0.2, ease: 'easeOut' }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <button
+                    className="modal-close"
+                    onClick={() => setSelectedProject(null)}
+                  >
+                    ×
+                  </button>
+                  <img
+                    src={selectedProject.image}
+                    alt={selectedProject.title}
+                    className="modal-image"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = selectedProject.fallbackImage;
+                    }}
+                  />
+                  <div className="modal-body">
+                    <h2>{selectedProject.title}</h2>
+                    <p className="modal-type">{selectedProject.type}</p>
+                    <p className="modal-description">
+                      {selectedProject.description}
+                    </p>
+                    <div className="modal-tech">
+                      {selectedProject.technologies.map((tech, i) => (
+                        <span key={i} className="tech-tag">
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="modal-links">
+                      {selectedProject.liveLink && (
+                        <a
+                          href={selectedProject.liveLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="modal-btn"
+                        >
+                          <FaExternalLinkAlt /> View Project
+                        </a>
+                      )}
+                      {selectedProject.githubLink && (
+                        <a
+                          href={selectedProject.githubLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="modal-btn github"
+                        >
+                          <FaGithub /> GitHub
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </div>
   );
 };

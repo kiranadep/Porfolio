@@ -21,6 +21,7 @@ import {
   SiHibernate,
 } from 'react-icons/si';
 import { FaPython, FaJava } from 'react-icons/fa';
+import { resolveMediaUrl } from '../../services/api';
 import './Skills.css';
 
 const iconMap = {
@@ -236,10 +237,7 @@ const Skills = ({ skills: skillsProp, categoriesProp }) => {
     // 1. Custom uploaded SVG/image or icon URL
     const customImg = skill.icon_image_url || skill.icon_image || skill.icon_url;
     if (customImg) {
-      const srcUrl =
-        customImg.startsWith('http') || customImg.startsWith('/images') || customImg.startsWith('data:')
-          ? customImg
-          : `http://127.0.0.1:8000${customImg.startsWith('/') ? '' : '/'}${customImg}`;
+      const srcUrl = resolveMediaUrl(customImg);
 
       return (
         <img

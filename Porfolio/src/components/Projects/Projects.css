@@ -195,10 +195,10 @@
   background: rgba(0,0,0,0.85);
   backdrop-filter: blur(8px);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   z-index: 9999;          /* above navbar (z-index: 1000) */
-  padding: 80px 20px 20px; /* 80px top clears the fixed navbar */
+  padding: 84px 20px 24px; /* clears fixed navbar */
   overflow-y: auto;
 }
 .modal-content {
@@ -207,7 +207,8 @@
   border-radius: 24px;
   max-width: 600px;
   width: 100%;
-  max-height: 90vh;
+  margin: auto 0;
+  max-height: calc(100vh - 108px);
   overflow-y: auto;
   position: relative;
   box-shadow: 0 40px 80px rgba(0,0,0,0.7), var(--shadow-glow);

@@ -1,11 +1,31 @@
 import { personalInfo, experiences, skills, projects } from '../data/portfolioData';
 
-const API_BASE_URL =
+export const API_BASE_URL =
   process.env.REACT_APP_API_URL ||
   (typeof window !== 'undefined' &&
   (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
     ? 'http://127.0.0.1:8000/api'
     : 'https://porfolio-jsfz.onrender.com/api');
+
+export const BACKEND_BASE_URL = API_BASE_URL.replace(/\/api\/?$/, '');
+
+/**
+ * Resolves a media or image path from the backend (e.g. /media/projects/foo.png)
+ * to a full URL using the active backend origin.
+ */
+export function resolveMediaUrl(path) {
+  if (!path) return '';
+  if (
+    path.startsWith('http://') ||
+    path.startsWith('https://') ||
+    path.startsWith('/images') ||
+    path.startsWith('data:') ||
+    path.startsWith('blob:')
+  ) {
+    return path;
+  }
+  return `${BACKEND_BASE_URL}${path.startsWith('/') ? '' : '/'}${path}`;
+}
 
 /**
  * Fetches portfolio data from the Django REST API.
