@@ -1486,25 +1486,33 @@ main, .site-footer {
   }
 
   .cases-track {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--gutter);
-    gap: var(--space-md);
-    margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
-    padding-bottom: var(--space-sm);
-    -webkit-overflow-scrolling: touch;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-lg);
+    overflow-x: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+    padding-bottom: 0;
   }
 
   .case-card {
-    flex: 0 0 86%;
-    scroll-snap-align: start;
+    flex: none;
   }
 
   .case-card__media {
     min-height: 0;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
+  }
+
+  .case-card__media img {
+    object-position: top center;
+  }
+
+  .case-card__index {
+    top: auto;
+    bottom: var(--space-sm);
+    left: var(--space-sm);
+    backdrop-filter: blur(8px);
   }
 
   .case-card__body {
@@ -1514,7 +1522,11 @@ main, .site-footer {
 
   .case-card__top {
     flex-direction: column;
-    gap: var(--space-xs);
+    gap: var(--space-2xs);
+  }
+
+  .case-card__top h3 {
+    font-size: 1.5rem;
   }
 
   .case-card__metric {
@@ -1522,12 +1534,37 @@ main, .site-footer {
     display: flex;
     align-items: baseline;
     gap: var(--space-xs);
+    margin-top: var(--space-3xs);
+  }
+
+  .case-card__metric-val {
+    font-size: 1.65rem;
   }
 
   .case-psr {
     grid-template-columns: 1fr;
-    gap: var(--space-sm);
+    gap: var(--space-xs);
     padding-block: var(--space-sm);
+  }
+
+  .case-psr p {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    margin-top: 2px;
+  }
+
+  .case-card__foot {
+    gap: var(--space-sm);
+    margin-top: 0;
+  }
+
+  .case-card__foot .stack-chips {
+    gap: 6px;
+  }
+
+  .case-card__foot .trust-chip {
+    font-size: 0.75rem;
+    padding: 3px 9px;
   }
 
   .case-card__actions {
@@ -1536,6 +1573,7 @@ main, .site-footer {
 
   .case-card__actions .btn {
     flex: 1;
+    min-height: 42px;
   }
 
   .timeline {
